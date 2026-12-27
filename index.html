@@ -113,6 +113,11 @@ body{background:radial-gradient(ellipse at 75% 20%,#5a3f86aa,transparent 55%),ra
 .icons button.an{filter:none;opacity:1;border:2px solid var(--gold);background:#3a3a5e}
 .tools{flex-wrap:wrap}.tools input{flex:1 1 220px}
 @media(max-width:760px){.acts{justify-content:space-between}}
+#timer{margin:12px auto;padding:14px;max-width:320px;text-align:center}
+#uhr{display:block;font-size:32px;font-variant-numeric:tabular-nums}
+#timer button{margin:6px 3px;font:inherit;padding:6px 10px;cursor:pointer}
+#timer div{font-size:13px;text-align:left;margin-top:4px}
+@media(min-width:1500px){#timer{position:fixed;right:16px;top:16px;width:230px;max-height:90vh;overflow:auto;z-index:8;margin:0}}
 </style>
 </head>
 <body>
@@ -131,6 +136,7 @@ body{background:radial-gradient(ellipse at 75% 20%,#5a3f86aa,transparent 55%),ra
 <nav><div class="wrap">
 <button data-v="routen">Routen</button><button data-v="team">Team</button><button data-v="box">Box</button><button data-v="friedhof">Friedhof</button>
 </div></nav>
+<aside class="card" id="timer"><b id="uhr">0:00:00</b><button id="tplay"></button><button id="tneu">↻ Neuer Run</button><div id="zeiten"></div></aside>
 <main class="wrap" id="list"></main>
 
 <dialog id="dlg">
@@ -486,7 +492,9 @@ function renderOrden(){
     b.setAttribute("aria-pressed",i<n);
     const medal=el("div","medal");medal.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[i]+'</svg>';
     b.append(medal,el("strong","",leader),el("span","",city),el("span","","Lv. "+level));
-    b.onclick=()=>{const v=n===i+1?i:i+1;if(write("",{badges:v})){data.badges=v;requestRender();}};
+    b.onclick=()=>{const v=n===i+1?i:i+1;const t=data.timer||{},splits={};
+      for(let j=1;j<=v;j++){const alt=(t.splits||{})["o"+j];if(alt)splits["o"+j]=alt;else if(j===v&&v>n&&laufzeit())splits["o"+j]={ms:laufzeit(),am:Date.now()};}
+      if(write("",{badges:v,"timer/splits":splits})){data.badges=v;data.timer={...t,splits};requestRender();}};
     badges.appendChild(b);
   });
   box.append(head,bar,badges);
@@ -509,8 +517,33 @@ function checkDeaths(){
   knownDead=new Set(dead);
 }
 
+const laufzeit=()=>{const t=data.timer||{};return (t.acc||0)+(t.start?Math.max(0,Date.now()-t.start):0);};
+const zeit=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
+function tick(){
+  $("uhr").textContent=zeit(laufzeit());
+  $("tplay").textContent=data.timer&&data.timer.start?"⏸ Pause":"▶ Start";
+}
+function renderZeiten(){
+  const box=$("zeiten"),t=data.timer||{};box.innerHTML="";
+  CAPS.forEach(([leader,level,city],i)=>{const x=(t.splits||{})["o"+(i+1)];if(x)box.appendChild(el("div","",(i+1)+". "+city+": "+zeit(x.ms)+" ("+new Date(x.am).toLocaleDateString("de-DE")+")"));});
+  Object.values(data.historie||{}).reverse().forEach(x=>box.appendChild(el("div","","Versuch "+x.nr+": "+zeit(x.ms)+", "+x.orden+" Orden, "+x.tode+" Tode")));
+  tick();
+}
+$("tplay").onclick=()=>{
+  const t=data.timer||{},neu=t.start?{acc:laufzeit(),start:null}:{acc:t.acc||0,start:Date.now()};
+  if(write("timer",neu)){data.timer={...t,...neu};tick();}
+};
+$("tneu").onclick=()=>{
+  if(!room){toast("Erst oben einen Raum eingeben.");return;}
+  if(!confirm("Neuen Run starten? Routen, Orden und Timer werden für euch beide zurückgesetzt."))return;
+  const nr=Object.keys(data.historie||{}).length+1;
+  write("",{["historie/v"+Date.now()]:{nr,ms:laufzeit(),orden:data.badges||0,tode:ROUTES.filter(x=>stateOf(x)==="tot").length},routes:null,badges:0,timer:null});
+};
+setInterval(tick,500);
+
 function render(){
   pending=false;
+  renderZeiten();
   document.querySelectorAll("nav button").forEach(b=>b.className=b.dataset.v===view?"aktiv":"");
   [["n1","a"],["n2","b"]].forEach(([i,k])=>{if($(i)!==document.activeElement)$(i).value=(data.names&&data.names[k])||"";});
   renderOrden();renderScore();
