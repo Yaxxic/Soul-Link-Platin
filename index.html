@@ -330,10 +330,21 @@ function setState(route,s){
 
 // Neu zeichnen erst, wenn niemand gerade tippt oder klickt.
 function requestRender(){pending=true;setTimeout(flush,0);}
+let zeichnet=false;
 function flush(){
-  const a=document.activeElement;
-  if(!pending||pointerDown||(a&&$("list").contains(a)&&a.matches(".cell input, .acts select")))return;
-  render();
+  if(!pending||pointerDown||zeichnet)return;
+  // Auch neu zeichnen, wenn der Cursor in einem Feld steht: Feld, Getipptes und Cursor bleiben erhalten.
+  const a=document.activeElement,drin=a&&$("list").contains(a)&&a.matches(".cell input, .acts select");
+  const label=drin&&a.getAttribute("aria-label"),getippt=drin&&a.tagName==="INPUT"&&a.value!==a.dataset.alt,text=drin&&a.value,pos=drin&&a.selectionStart;
+  zeichnet=true;
+  try{render();}finally{zeichnet=false;}
+  const n=label&&[...$("list").querySelectorAll(".cell input, .acts select")].find(x=>x.getAttribute("aria-label")===label);
+  if(!n)return;
+  n.focus({preventScroll:true});
+  if(n.tagName==="INPUT"){
+    if(getippt){n.value=text;n.dispatchEvent(new Event("input"));}
+    n.setSelectionRange(pos,pos);
+  }
 }
 document.addEventListener("pointerdown",()=>pointerDown=true,true);
 ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{pointerDown=false;setTimeout(flush,0);},true));
@@ -343,7 +354,7 @@ function sprite(id){const i=el("img");i.alt="";if(id){i.src=ICON(id);}else i.sty
 
 function cell(route,k,locked){
   const r=route_(route),wrap=el("div","cell"),img=sprite(idOf(r[k])),inp=el("input"),sug=el("div","sug");
-  inp.value=r[k]||"";inp.placeholder=pname(k);inp.autocomplete="off";
+  inp.value=r[k]||"";inp.dataset.alt=inp.value;inp.placeholder=pname(k);inp.autocomplete="off";
   inp.setAttribute("aria-label",route+" – "+pname(k));
   inp.disabled=!!r.locked;
   const at=locked[k].get(idOf(r[k]));
@@ -351,6 +362,7 @@ function cell(route,k,locked){
   let options=[],sel=0;
   const close=()=>{sug.style.display="none";options=[];};
   function commit(){
+    if(zeichnet)return;
     close();
     const v=inp.value.trim(),old=route_(route)[k]||"",id=idOf(v);
     const neu=id?NAMES[id-1]:"";
