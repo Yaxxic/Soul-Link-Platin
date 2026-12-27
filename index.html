@@ -185,11 +185,11 @@ const idOf=name=>{const q=String(name||"").trim().toLowerCase();return NAMES.fin
 const blame=s=>s==="a"||s==="b"?pname(s):s==="beide"?"Beide":s==="niemand"?"Niemand (Pech)":"noch offen";
 
 // Gesperrte Pokémon -> Route, auf der die Reihe gestorben ist. Wird immer neu berechnet.
-function lockedIds(){
+function lockedIds(k){
   const out=new Map();
   ROUTES.forEach(r=>{
     if(stateOf(r)!=="tot")return;
-    ["a","b"].forEach(k=>{
+    [k].forEach(k=>{
       const id=idOf(route_(r)[k]);
       if(id&&!EVOLI.includes(id))familyOf(id).forEach(i=>out.set(i,r));
     });
@@ -253,8 +253,8 @@ function setState(route,s){
     toast("Das Team ist voll (6). Leg zuerst ein Paar in die Box.");requestRender();return;
   }
   if((s==="team"||s==="box")){
-    const locked=lockedIds(),r=route_(route);
-    const bad=["a","b"].map(k=>r[k]).find(n=>{const at=locked.get(idOf(n));return at&&at!==route;});
+    const r=route_(route);
+    const bad=["a","b"].map(k=>{const at=lockedIds(k).get(idOf(r[k]));return at&&at!==route?r[k]:null;}).find(Boolean);
     if(bad){toast(bad+" ist gesperrt – die Entwicklungsreihe ist schon gestorben.");requestRender();return;}
   }
   save(route,{s,schuld:null});
@@ -278,7 +278,7 @@ function cell(route,k,locked){
   inp.value=r[k]||"";inp.placeholder=pname(k);inp.autocomplete="off";
   inp.setAttribute("aria-label",route+" – "+pname(k));
   inp.disabled=!!r.locked;
-  const at=locked.get(idOf(r[k]));
+  const at=locked[k].get(idOf(r[k]));
   if(at&&at!==route&&stateOf(route)!=="tot"){wrap.classList.add("weg");inp.title="Gesperrt: gestorben auf "+at;}
   let options=[],sel=0;
   const close=()=>{sug.style.display="none";options=[];};
@@ -288,7 +288,7 @@ function cell(route,k,locked){
     const neu=id?NAMES[id-1]:"";
     if(v&&!id){toast("„"+v+"“ kenne ich nicht. Bitte aus der Liste wählen.");inp.value=old;return;}
     if(neu===old){inp.value=old;return;}
-    const where=lockedIds().get(id);
+    const where=lockedIds(k).get(id);
     if(where&&where!==route){toast(neu+" ist gesperrt – die Reihe ist auf "+where+" gestorben.");inp.value=old;return;}
     inp.value=neu;
     if(!save(route,{[k]:neu||null})){inp.value=old;return;}
@@ -299,7 +299,7 @@ function cell(route,k,locked){
   inp.oninput=()=>{
     const q=inp.value.trim().toLowerCase();sug.innerHTML="";close();
     if(!q)return;
-    const gone=lockedIds(),free=NAMES.map((n,i)=>i).filter(i=>!gone.has(i+1));
+    const gone=lockedIds(k),free=NAMES.map((n,i)=>i).filter(i=>!gone.has(i+1));
     const starts=free.filter(i=>NAMES[i].toLowerCase().startsWith(q));
     const has=free.filter(i=>!starts.includes(i)&&NAMES[i].toLowerCase().includes(q));
     options=[...starts,...has].slice(0,8);sel=0;
@@ -341,7 +341,7 @@ function renderRouten(list){
 list.append(tools,body);
   const fill=()=>{
     body.innerHTML="";
-    const q=query.trim().toLowerCase(),locked=lockedIds();
+    const q=query.trim().toLowerCase(),locked={a:lockedIds("a"),b:lockedIds("b")};
     ABSCHNITTE.forEach(([title,city,routes])=>{
       const shown=routes.filter(x=>{
         const r=route_(x);
@@ -414,13 +414,14 @@ function renderPaare(list){
   else if(!found.length)grid.appendChild(el("div","empty",view==="box"?"Die Box ist leer.":"Noch keine Verluste. Weiter so!"));
   list.appendChild(grid);
   if(view==="friedhof"){
-    const locked=[...lockedIds().keys()].sort((x,y)=>x-y);
-    if(locked.length){
-      list.appendChild(el("h2","","Gesperrte Pokémon · "+locked.length));
+    ["a","b"].forEach(k=>{
+      const locked=[...lockedIds(k).keys()].sort((x,y)=>x-y);
+      if(!locked.length)return;
+      list.appendChild(el("h2","","Gesperrt für "+pname(k)+" · "+locked.length));
       const chips=el("div","chips");
       locked.forEach(i=>chips.appendChild(el("span","chip",NAMES[i-1])));
       list.appendChild(chips);
-    }
+    });
   }
 }
 
