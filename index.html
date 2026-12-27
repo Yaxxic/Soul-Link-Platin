@@ -179,6 +179,12 @@ nav button{pointer-events:auto;box-shadow:0 4px 12px #0008}
 @media(min-width:1150px){.spalte.links{position:fixed;left:max(12px,calc(50% - 610px));top:0;bottom:0;width:240px;overflow:auto;z-index:30;scrollbar-width:none}.spalte #timer{position:static;transform:none;width:auto;max-height:none}}
 @media(min-width:1400px){.spalte.links{left:max(12px,calc(50% - 760px))}.spalte.rechts{position:fixed;right:max(12px,calc(50% - 790px));top:0;bottom:0;width:270px;overflow:auto;z-index:30;scrollbar-width:none}.spalte #seite{position:static;transform:none;width:auto;max-height:none}}
 @media(prefers-reduced-motion:reduce){.spalte figure{animation:none}}
+#galaktik{margin-top:10px;padding:10px}
+.gk-kopf{font-size:13px;font-weight:700;margin-bottom:6px}
+.gk{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px}
+.gk button{display:flex;flex-direction:column;align-items:center;padding:4px 2px;font:11px/1.3 system-ui;color:inherit;background:#ffffff0d;border:1px solid #ffffff26;border-radius:8px;cursor:pointer}
+.gk button.next{border:2px dashed #e8d37a}.gk button.an{background:#2f7d4f66;border-color:#7fdc97}
+.gk img{width:36px;height:30px;object-fit:contain;image-rendering:pixelated}
 </style>
 </head>
 <body>
@@ -192,6 +198,7 @@ nav button{pointer-events:auto;box-shadow:0 4px 12px #0008}
 <span id="status" class="off">nicht verbunden</span>
 </div>
 <div class="card orden" id="orden"></div>
+<div class="card" id="galaktik"></div>
 <div class="score" id="score"></div>
 </div></header>
 <nav><div class="wrap">
@@ -635,7 +642,7 @@ $("tneu").onclick=()=>{
   if(!room){toast("Erst oben einen Raum eingeben.");return;}
   if(!confirm("Neuen Run starten? Routen, Orden und Timer werden für euch beide zurückgesetzt."))return;
   const nr=Object.keys(data.historie||{}).length+1;
-  write("",{["historie/v"+Date.now()]:{nr,ms:laufzeit(),orden:data.badges||0,tode:ROUTES.filter(x=>stateOf(x)==="tot").length},routes:null,badges:0,timer:null});
+  write("",{["historie/v"+Date.now()]:{nr,ms:laufzeit(),orden:data.badges||0,tode:ROUTES.filter(x=>stateOf(x)==="tot").length},routes:null,badges:0,timer:null,galaktik:null});
 };
 $("hweg").onclick=()=>{
   if(!confirm("Alle alten Versuche für euch beide löschen?"))return;
@@ -663,8 +670,28 @@ function renderSeite(){
   });
 }
 
+const KAEMPFE=[["Mars","Windkraftwerk",17,432],["Jupiter","Ewigenau",23,435],["Zyrus","Elyses",36,198],["Saturn","See der Kühnheit",40,454],["Mars","See der Wahrheit",40,432],["Saturn","Galaktik-HQ",44,454],["Zyrus","Galaktik-HQ",46,430],["Mars & Jupiter","Speersäule",46,435],["Zyrus","Zerrwelt",48,461]];
+function renderGalaktik(){
+  const box=$("galaktik"),done=data.galaktik||{};box.innerHTML="";
+  const next=KAEMPFE.findIndex((k,i)=>!done["k"+i]);
+  box.appendChild(el("div","gk-kopf","Team Galaktik "+Object.keys(done).length+"/"+KAEMPFE.length+(next<0?" · alle besiegt":" · nächstes Level-Cap "+KAEMPFE[next][2])));
+  const grid=el("div","gk");
+  KAEMPFE.forEach(([wer,ort,level,id],i)=>{
+    const an=!!done["k"+i],b=el("button",an?"an":i===next?"next":"");
+    b.setAttribute("aria-pressed",an);
+    b.append(sprite(id),el("b","",(an?"✓ ":"")+wer),el("span","",ort),el("span","","Lv. "+level));
+    b.onclick=()=>{
+      if(!write("galaktik",{["k"+i]:an?null:true}))return;
+      const g={...data.galaktik};if(an)delete g["k"+i];else g["k"+i]=true;data.galaktik=g;renderGalaktik();
+    };
+    grid.appendChild(b);
+  });
+  box.appendChild(grid);
+}
+
 function render(){
   pending=false;
+  renderGalaktik();
   $("tra").textContent=pname("a");$("trb").textContent=pname("b");
   renderSeite();
   renderZeiten();
