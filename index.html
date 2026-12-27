@@ -285,6 +285,7 @@ function connect(){
   setStatus("verbinde …");render();
   unsubs.push(onValue(ref(db,"runs/"+name),snap=>{data=snap.val()||{};checkDeaths();requestRender();},
     err=>setStatus("Sync-Fehler: "+err.message)));
+  unsubs.push(onValue(ref(db,".info/serverTimeOffset"),s=>{uhrAbstand=s.val()||0;tick();}));
   unsubs.push(onValue(ref(db,".info/connected"),s=>
     setStatus(s.val()?"● verbunden":"○ offline – Änderungen werden nachgereicht",!!s.val())));
 }
@@ -594,7 +595,9 @@ function checkDeaths(){
   knownDead=new Set(dead);
 }
 
-const laufzeit=()=>{const t=data.timer||{};return (t.acc||0)+(t.start?Math.max(0,Date.now()-t.start):0);};
+let uhrAbstand=0; // Differenz zwischen Geräteuhr und Firebase-Serverzeit
+const jetzt=()=>Date.now()+uhrAbstand;
+const laufzeit=()=>{const t=data.timer||{};return (t.acc||0)+(t.start?Math.max(0,jetzt()-t.start):0);};
 const zeit=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
 function tick(){
   $("uhr").textContent=zeit(laufzeit());
@@ -625,7 +628,7 @@ function renderZeiten(){
   tick();
 }
 $("tplay").onclick=()=>{
-  const t=data.timer||{},neu=t.start?{acc:laufzeit(),start:null}:{acc:t.acc||0,start:Date.now()};
+  const t=data.timer||{},neu=t.start?{acc:laufzeit(),start:null}:{acc:t.acc||0,start:jetzt()};
   if(write("timer",neu)){data.timer={...t,...neu};tick();}
 };
 $("tneu").onclick=()=>{
