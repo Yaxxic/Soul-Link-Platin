@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Platin Soul Link Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--panel:#151d33;--panel2:#1d2742;--line:#2c395c;--text:#eef2fb;--muted:#99a6c6;--gold:#e8d27a;--red:#e3454f;--green:#62d394;--blue:#63a9f5}
 *{box-sizing:border-box}
@@ -125,12 +126,26 @@ body{background:radial-gradient(ellipse at 75% 20%,#5a3f86aa,transparent 55%),ra
 #marken span{display:block}
 #zeiten{font-size:12px;text-align:left;padding:0 12px 10px}
 @media(min-width:1150px){body{padding-left:270px}#timer{position:fixed;left:max(12px,calc(50% - 610px));top:50%;transform:translateY(-50%);width:240px;max-height:96vh;overflow:auto;z-index:30;margin:0}}
+h1{font-family:"Press Start 2P",system-ui,sans-serif!important;font-size:clamp(18px,3.4vw,38px)!important;line-height:1.5;letter-spacing:0!important;color:#ffcb05!important;background:none!important;-webkit-text-fill-color:#ffcb05;-webkit-text-stroke:0;text-shadow:3px 3px 0 #2a4b9b,6px 6px 0 #101a3d,0 0 24px #ffcb0566!important}
+h1.logo{display:flex;align-items:center;justify-content:center;gap:clamp(6px,3vw,32px);text-shadow:none!important;filter:none}
+.logo span{text-align:center}
+.logo b,.logo i{display:block;font-style:normal;font-weight:400;background:linear-gradient(110deg,#ffcb05 35%,#fff 50%,#ffcb05 65%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(3px 3px 0 #2a4b9b) drop-shadow(3px 3px 0 #101a3d) drop-shadow(0 0 18px #ffcb0599);animation:glanz 3s linear infinite}
+.logo b{font-size:1.35em}
+.logo i{font-size:.75em;background-image:linear-gradient(110deg,#e8ecff 35%,#fff 50%,#9fb4ff 65%)}
+.logo img{width:clamp(56px,12vw,128px);image-rendering:pixelated;filter:drop-shadow(0 0 12px #8ea6ff);animation:schweben 2.4s ease-in-out infinite alternate}
+.logo img:last-of-type{animation-delay:-1.2s;filter:drop-shadow(0 0 12px #ff5a6a)}
+@keyframes glanz{to{background-position:-250% 0}}
+@keyframes schweben{to{transform:translateY(-10px)}}
+.logo .mball{width:clamp(30px,6vw,68px);flex:none;transform-origin:50% 100%;filter:drop-shadow(0 0 10px #c07bff);animation:wackeln 2s ease-in-out infinite}
+.logo .mball:last-child{animation-delay:-1s}
+@keyframes wackeln{0%,50%,100%{transform:rotate(0)}60%{transform:rotate(-22deg)}72%{transform:rotate(18deg)}84%{transform:rotate(-10deg)}92%{transform:rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.logo *{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="scene" aria-hidden="true"></div>
 <header><div class="wrap">
-<h1><span class="ball"></span>PLATIN SOUL LINK<span class="ball"></span></h1>
+<h1 class="logo"><svg class="mball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M4 50a46 46 0 0 1 92 0Z" fill="#7b3fb5"/><circle cx="24" cy="29" r="11" fill="#e8559f"/><circle cx="76" cy="29" r="11" fill="#e8559f"/><path d="M38 33V15l12 12 12-12v18" fill="none" stroke="#fff" stroke-width="6"/><path d="M4 50h92" stroke="#161616" stroke-width="8"/><circle cx="50" cy="50" r="46" fill="none" stroke="#161616" stroke-width="6"/><circle cx="50" cy="50" r="13" fill="#fff" stroke="#161616" stroke-width="7"/></svg><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/platinum/483.png" alt=""><span><b>PLATIN</b><i>SOUL LINK</i></span><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/platinum/487.png" alt=""><svg class="mball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M4 50a46 46 0 0 1 92 0Z" fill="#7b3fb5"/><circle cx="24" cy="29" r="11" fill="#e8559f"/><circle cx="76" cy="29" r="11" fill="#e8559f"/><path d="M38 33V15l12 12 12-12v18" fill="none" stroke="#fff" stroke-width="6"/><path d="M4 50h92" stroke="#161616" stroke-width="8"/><circle cx="50" cy="50" r="46" fill="none" stroke="#161616" stroke-width="6"/><circle cx="50" cy="50" r="13" fill="#fff" stroke="#161616" stroke-width="7"/></svg></h1>
 <div class="card setup">
 <label>Raum<input id="room" placeholder="z. B. unser-run"></label>
 <label>Name Spieler 1<input id="n1" placeholder="Spieler 1" maxlength="20"></label>
@@ -143,7 +158,7 @@ body{background:radial-gradient(ellipse at 75% 20%,#5a3f86aa,transparent 55%),ra
 <nav><div class="wrap">
 <button data-v="routen">Routen</button><button data-v="team">Team</button><button data-v="box">Box</button><button data-v="friedhof">Friedhof</button>
 </div></nav>
-<aside id="timer"><div class="top"></div><b id="uhr">0:00:00</b><button id="tplay"></button><button id="tneu">↻ Neuer Run</button><div id="marken"></div><div id="zeiten"></div></aside>
+<aside id="timer"><div class="top"></div><b id="uhr">0:00:00</b><button id="tplay"></button><button id="tneu">↻ Neuer Run</button><div id="marken"></div><div id="zeiten"></div><button id="hweg" hidden>🗑 Versuche löschen</button></aside>
 <main class="wrap" id="list"></main>
 
 <dialog id="dlg">
@@ -553,6 +568,7 @@ function renderZeiten(){
     box.appendChild(b);
   });
   $("zeiten").innerHTML="";
+  $("hweg").hidden=!data.historie;
   Object.values(data.historie||{}).reverse().forEach(x=>$("zeiten").appendChild(el("div","","Versuch "+x.nr+": "+zeit(x.ms)+", "+x.orden+" Orden, "+x.tode+" Tode")));
   tick();
 }
@@ -565,6 +581,10 @@ $("tneu").onclick=()=>{
   if(!confirm("Neuen Run starten? Routen, Orden und Timer werden für euch beide zurückgesetzt."))return;
   const nr=Object.keys(data.historie||{}).length+1;
   write("",{["historie/v"+Date.now()]:{nr,ms:laufzeit(),orden:data.badges||0,tode:ROUTES.filter(x=>stateOf(x)==="tot").length},routes:null,badges:0,timer:null});
+};
+$("hweg").onclick=()=>{
+  if(!confirm("Alle alten Versuche für euch beide löschen?"))return;
+  if(write("",{historie:null})){delete data.historie;renderZeiten();}
 };
 setInterval(tick,500);
 
