@@ -986,13 +986,15 @@ function leseSave(buf){
   const n=Math.min(6,u32(g+0x94));
   for(let i=0;i<n;i++){const m=mon(g+0x98+i*236);if(m)team.push(m);}
   for(let b=0;b<18;b++)for(let p=0;p<30;p++){const m=mon(s+0xF700+b*0x1000+p*136);if(m)box.push(m);}
-  return {team,box};
+  let orden=0;for(let x=v.getUint8(g+0x7E);x;x>>=1)orden+=x&1;
+  return {team,box,orden};
 }
 const PK=["a","b","c","d"];
 let saveDatei=null,saveStand="",gemerkt=null;
 const dbSpeicher=(modus,fn)=>new Promise((ok,nein)=>{const o=indexedDB.open("sl_save",1);o.onupgradeneeded=()=>o.result.createObjectStore("s");o.onerror=nein;o.onsuccess=()=>{try{const q=fn(o.result.transaction("s",modus).objectStore("s"));q.onsuccess=()=>ok(q.result);q.onerror=nein;}catch(e){nein(e);}};});
 const meldung=t=>{const m=$("saveinfo");if(m)m.textContent=t;};
-function uebernehmen({team,box}){
+function uebernehmen({team,box,orden}){
+  if(orden>(data.badges||0))setOrden(orden); // nie zurücksetzen, nur hochzählen
   const k=$("saveich").value,merk="sl_sync_"+room+"_"+k,alt=JSON.parse(localStorage.getItem(merk)||"{}"),neu={},vergeben=new Set(),offen=[];
   let n=0;
   for(const [liste,s] of [[team,"team"],[box,"box"]])for(const m of liste){
@@ -1013,7 +1015,7 @@ function uebernehmen({team,box}){
     }
   }
   localStorage.setItem(merk,JSON.stringify(neu));
-  meldung("✓ "+new Date().toLocaleTimeString("de-DE")+": "+team.length+" im Team, "+box.length+" in der Box, "+n+" geändert."+(offen.length?" Bitte selbst eintragen: "+offen.join(", "):""));
+  meldung("✓ "+new Date().toLocaleTimeString("de-DE")+": "+team.length+" im Team, "+box.length+" in der Box, "+orden+" Orden, "+n+" geändert."+(offen.length?" Bitte selbst eintragen: "+offen.join(", "):""));
   requestRender();return true;
 }
 async function pruefeSave(){
