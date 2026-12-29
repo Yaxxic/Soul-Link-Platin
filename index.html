@@ -272,6 +272,7 @@ h1.logo span{min-width:0}
 body.andere .logo b{font-size:.55em;line-height:1.7}
 .logo b,.logo i{filter:drop-shadow(0 2px 0 #101a3d)!important;text-shadow:none!important}
 .regeln{margin-top:14px;padding:12px}.regeln summary{cursor:pointer;font-weight:700}.regeln li{margin:4px 0}
+#savebox{padding:12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#savebox[hidden]{display:none}#savebox select,#savebox button{font:600 13px system-ui;padding:8px 12px;border-radius:99px;border:1px solid #e8d37a;background:#1d2442;color:#fff;cursor:pointer}#saveinfo{width:100%;font-size:13px}
 </style>
 </head>
 <body>
@@ -291,6 +292,7 @@ body.andere .logo b{font-size:.55em;line-height:1.7}
 <header><div class="wrap">
 <h1 class="logo"><svg class="mball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M4 50a46 46 0 0 1 92 0Z" fill="#7b3fb5"/><circle cx="24" cy="29" r="11" fill="#e8559f"/><circle cx="76" cy="29" r="11" fill="#e8559f"/><path d="M38 33V15l12 12 12-12v18" fill="none" stroke="#fff" stroke-width="6"/><path d="M4 50h92" stroke="#161616" stroke-width="8"/><circle cx="50" cy="50" r="46" fill="none" stroke="#161616" stroke-width="6"/><circle cx="50" cy="50" r="13" fill="#fff" stroke="#161616" stroke-width="7"/></svg><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/platinum/483.png" alt=""><span><b>PLATIN</b><i>SOUL LINK</i></span><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/platinum/487.png" alt=""><svg class="mball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M4 50a46 46 0 0 1 92 0Z" fill="#7b3fb5"/><circle cx="24" cy="29" r="11" fill="#e8559f"/><circle cx="76" cy="29" r="11" fill="#e8559f"/><path d="M38 33V15l12 12 12-12v18" fill="none" stroke="#fff" stroke-width="6"/><path d="M4 50h92" stroke="#161616" stroke-width="8"/><circle cx="50" cy="50" r="46" fill="none" stroke="#161616" stroke-width="6"/><circle cx="50" cy="50" r="13" fill="#fff" stroke="#161616" stroke-width="7"/></svg></h1>
 <div id="editionen" hidden><h2>Welche Edition spielt ihr?</h2><div></div></div>
+<div class="card" id="savebox" hidden></div>
 <div class="card orden" id="orden"></div>
 <section class="card mitte" id="timer" aria-label="Timer und nächster Kampf">
 <div class="uhrblock"><b id="uhr">0:00:00</b><div class="tbtns"><button id="tplay"></button><button id="tneu">↻ Neuer Run</button></div></div>
@@ -320,6 +322,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase
 import {getDatabase,ref,onValue,update} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const DB_URL="https://soul-link-b92c8-default-rtdb.europe-west1.firebasedatabase.app";
+let geladen=false;
 const EDITIONEN={"pt":["Platin",493,[483,487]],"frlg":["Feuerrot / Blattgrün",386,[6,3]],"hgss":["HeartGold / SoulSilver",493,[250,249]],"b2w2":["Schwarz 2 / Weiß 2",649,[646,643]],"oras":["Omega Rubin / Alpha Saphir",721,[383,382]]};
 const edKey=localStorage.getItem("sl_ed"),ED=EDITIONEN[edKey]?edKey:"pt";
 const NAMES=["Bisasam","Bisaknosp","Bisaflor","Glumanda","Glutexo","Glurak","Schiggy","Schillok","Turtok","Raupy","Safcon","Smettbo","Hornliu","Kokuna","Bibor","Taubsi","Tauboga","Tauboss","Rattfratz","Rattikarl","Habitak","Ibitak","Rettan","Arbok","Pikachu","Raichu","Sandan","Sandamer","Nidoran♀","Nidorina","Nidoqueen","Nidoran♂","Nidorino","Nidoking","Piepi","Pixi","Vulpix","Vulnona","Pummeluff","Knuddeluff","Zubat","Golbat","Myrapla","Duflor","Giflor","Paras","Parasek","Bluzuk","Omot","Digda","Digdri","Mauzi","Snobilikat","Enton","Entoron","Menki","Rasaff","Fukano","Arkani","Quapsel","Quaputzi","Quappo","Abra","Kadabra","Simsala","Machollo","Maschock","Machomei","Knofensa","Ultrigaria","Sarzenia","Tentacha","Tentoxa","Kleinstein","Georok","Geowaz","Ponita","Gallopa","Flegmon","Lahmus","Magnetilo","Magneton","Porenta","Dodu","Dodri","Jurob","Jugong","Sleima","Sleimok","Muschas","Austos","Nebulak","Alpollo","Gengar","Onix","Traumato","Hypno","Krabby","Kingler","Voltobal","Lektrobal","Owei","Kokowei","Tragosso","Knogga","Kicklee","Nockchan","Schlurp","Smogon","Smogmog","Rihorn","Rizeros","Chaneira","Tangela","Kangama","Seeper","Seemon","Goldini","Golking","Sterndu","Starmie","Pantimos","Sichlor","Rossana","Elektek","Magmar","Pinsir","Tauros","Karpador","Garados","Lapras","Ditto","Evoli","Aquana","Blitza","Flamara","Porygon","Amonitas","Amoroso","Kabuto","Kabutops","Aerodactyl","Relaxo","Arktos","Zapdos","Lavados","Dratini","Dragonir","Dragoran","Mewtu","Mew","Endivie","Lorblatt","Meganie","Feurigel","Igelavar","Tornupto","Karnimani","Tyracroc","Impergator","Wiesor","Wiesenior","Hoothoot","Noctuh","Ledyba","Ledian","Webarak","Ariados","Iksbat","Lampi","Lanturn","Pichu","Pii","Fluffeluff","Togepi","Togetic","Natu","Xatu","Voltilamm","Waaty","Ampharos","Blubella","Marill","Azumarill","Mogelbaum","Quaxo","Hoppspross","Hubelupf","Papungha","Griffel","Sonnkern","Sonnflora","Yanma","Felino","Morlord","Psiana","Nachtara","Kramurx","Laschoking","Traunfugil","Icognito","Woingenau","Girafarig","Tannza","Forstellka","Dummisel","Skorgla","Stahlos","Snubbull","Granbull","Baldorfish","Scherox","Pottrott","Skaraborn","Sniebel","Teddiursa","Ursaring","Schneckmag","Magcargo","Quiekel","Keifel","Corasonn","Remoraid","Octillery","Botogel","Mantax","Panzaeron","Hunduster","Hundemon","Seedraking","Phanpy","Donphan","Porygon2","Damhirplex","Farbeagle","Rabauz","Kapoera","Kussilla","Elekid","Magby","Miltank","Heiteira","Raikou","Entei","Suicune","Larvitar","Pupitar","Despotar","Lugia","Ho-Oh","Celebi","Geckarbor","Reptain","Gewaldro","Flemmli","Jungglut","Lohgock","Hydropi","Moorabbel","Sumpex","Fiffyen","Magnayen","Zigzachs","Geradaks","Waumpel","Schaloko","Papinella","Panekon","Pudox","Loturzel","Lombrero","Kappalores","Samurzel","Blanas","Tengulist","Schwalbini","Schwalboss","Wingull","Pelipper","Trasla","Kirlia","Guardevoir","Gehweiher","Maskeregen","Knilz","Kapilz","Bummelz","Muntier","Letarking","Nincada","Ninjask","Ninjatom","Flurmel","Krakeelo","Krawumms","Makuhita","Hariyama","Azurill","Nasgnet","Eneco","Enekoro","Zobiris","Flunkifer","Stollunior","Stollrak","Stolloss","Meditie","Meditalis","Frizelbliz","Voltenso","Plusle","Minun","Volbeat","Illumise","Roselia","Schluppuck","Schlukwech","Kanivanha","Tohaido","Wailmer","Wailord","Camaub","Camerupt","Qurtel","Spoink","Groink","Pandir","Knacklion","Vibrava","Libelldra","Tuska","Noktuska","Wablu","Altaria","Sengo","Vipitis","Lunastein","Sonnfel","Schmerbe","Welsar","Krebscorps","Krebutack","Puppance","Lepumentas","Liliep","Wielie","Anorith","Armaldo","Barschwa","Milotic","Formeo","Kecleon","Shuppet","Banette","Zwirrlicht","Zwirrklop","Tropius","Palimpalim","Absol","Isso","Schneppke","Firnontor","Seemops","Seejong","Walraisa","Perlu","Aalabyss","Saganabyss","Relicanth","Liebiskus","Kindwurm","Draschel","Brutalanda","Tanhel","Metang","Metagross","Regirock","Regice","Registeel","Latias","Latios","Kyogre","Groudon","Rayquaza","Jirachi","Deoxys","Chelast","Chelcarain","Chelterrar","Panflam","Panpyro","Panferno","Plinfa","Pliprin","Impoleon","Staralili","Staravia","Staraptor","Bidiza","Bidifas","Zirpurze","Zirpeise","Sheinux","Luxio","Luxtra","Knospi","Roserade","Koknodon","Rameidon","Schilterus","Bollterus","Burmy","Burmadame","Moterpel","Wadribie","Honweisel","Pachirisu","Bamelin","Bojelin","Kikugi","Kinoso","Schalellos","Gastrodon","Ambidiffel","Driftlon","Drifzepeli","Haspiror","Schlapor","Traunmagil","Kramshef","Charmian","Shnurgarst","Klingplim","Skunkapuh","Skuntank","Bronzel","Bronzong","Mobai","Pantimimi","Wonneira","Plaudagei","Kryppuk","Kaumalat","Knarksel","Knakrack","Mampfaxo","Riolu","Lucario","Hippopotas","Hippoterus","Pionskora","Piondragi","Glibunkel","Toxiquak","Venuflibis","Finneon","Lumineon","Mantirps","Shnebedeck","Rexblisar","Snibunna","Magnezone","Schlurplek","Rihornior","Tangoloss","Elevoltek","Magbrant","Togekiss","Yanmega","Folipurba","Glaziola","Skorgro","Mamutel","Porygon-Z","Galagladi","Voluminas","Zwirrfinst","Frosdedje","Rotom","Selfe","Vesprit","Tobutz","Dialga","Palkia","Heatran","Regigigas","Giratina","Cresselia","Phione","Manaphy","Darkrai","Shaymin","Arceus","Victini","Serpifeu","Efoserp","Serpiroyal","Floink","Ferkokel","Flambirex","Ottaro","Zwottronin","Admurai","Nagelotz","Kukmarda","Yorkleff","Terribark","Bissbark","Felilou","Kleoparda","Vegimak","Vegichita","Grillmak","Grillchita","Sodamak","Sodachita","Somniam","Somnivora","Dusselgurr","Navitaub","Fasasnob","Elezeba","Zebritz","Kiesling","Sedimantur","Brockoloss","Fleknoil","Fletiamo","Rotomurf","Stalobor","Ohrdoch","Praktibalk","Strepoli","Meistagrif","Schallquap","Mebrana","Branawarz","Jiutesto","Karadonis","Strawickl","Folikon","Matrifol","Toxiped","Rollum","Cerapendra","Waumboll","Elfun","Lilminip","Dressella","Barschuft","Ganovil","Rokkaiman","Rabigator","Flampion","Flampivian","Maracamba","Lithomith","Castellith","Zurrokex","Irokex","Symvolara","Makabaja","Echnatoll","Galapaflos","Karippas","Flapteryx","Aeropteryx","Unratütox","Deponitox","Zorua","Zoroark","Picochilla","Chillabell","Mollimorba","Hypnomorba","Morbitesse","Monozyto","Mitodos","Zytomega","Piccolente","Swaroness","Gelatini","Gelatroppo","Gelatwino","Sesokitz","Kronjuwild","Emolga","Laukaps","Cavalanzas","Tarnpignon","Hutsassa","Quabbel","Apoquallyp","Mamolida","Wattzapf","Voltula","Kastadur","Tentantel","Klikk","Kliklak","Klikdiklak","Zapplardin","Zapplalek","Zapplarang","Pygraulon","Megalon","Lichtel","Laternecto","Skelabra","Milza","Sharfax","Maxax","Petznief","Siberio","Frigometri","Schnuthelm","Hydragil","Flunschlik","Lin-Fu","Wie-Shu","Shardrago","Golbit","Golgantes","Gladiantri","Caesurio","Bisofank","Geronimatz","Washakwil","Skallyk","Grypheldis","Furnifraß","Fermicula","Kapuno","Duodino","Trikephalo","Ignivor","Ramoth","Kobalium","Terrakium","Viridium","Boreos","Voltolos","Reshiram","Zekrom","Demeteros","Kyurem","Keldeo","Meloetta","Genesect","Igamaro","Igastarnish","Brigaron","Fynx","Rutena","Fennexis","Froxy","Amphizel","Quajutsu","Scoppel","Grebbit","Dartiri","Dartignis","Fiaro","Purmel","Puponcho","Vivillon","Leufeo","Pyroleo","Flabébé","Floette","Florges","Mähikel","Chevrumm","Pam-Pam","Pandagro","Coiffwaff","Psiau","Psiaugon","Gramokles","Duokles","Durengard","Parfi","Parfinesse","Flauschling","Sabbaione","Iscalar","Calamanero","Bithora","Thanathora","Algitt","Tandrak","Scampisto","Wummer","Eguana","Elezard","Balgoras","Monargoras","Amarino","Amagarga","Feelinara","Resladero","Dedenne","Rocara","Viscora","Viscargot","Viscogon","Clavion","Paragoni","Trombork","Irrbis","Pumpdjinn","Arktip","Arktilas","eF-eM","UHaFnir","Xerneas","Yveltal","Zygarde","Diancie","Hoopa","Volcanion"].slice(0,EDITIONEN[ED][1]);
@@ -395,9 +398,9 @@ function connect(){
     app=app||initializeApp({databaseURL:DB_URL});
     db=getDatabase(app);
   }catch(e){setStatus("Firebase-Fehler: "+e.message);return;}
-  room=ED==="pt"?name:name+"-"+ED;localStorage.setItem("sl_room",name);
+  geladen=false;room=ED==="pt"?name:name+"-"+ED;localStorage.setItem("sl_room",name);
   setStatus("verbinde …");render();
-  unsubs.push(onValue(ref(db,"runs/"+room),snap=>{data=snap.val()||{};checkDeaths();requestRender();},
+  unsubs.push(onValue(ref(db,"runs/"+room),snap=>{data=snap.val()||{};geladen=true;checkDeaths();requestRender();},
     err=>setStatus("Sync-Fehler: "+err.message)));
   unsubs.push(onValue(ref(db,".info/serverTimeOffset"),s=>{uhrAbstand=s.val()||0;tick();}));
   unsubs.push(onValue(ref(db,".info/connected"),s=>
@@ -962,6 +965,88 @@ $("rip").onclick=()=>$("rip").classList.remove("an");
 render();
 if($("room").value)connect();
 if(!$("room").value||!localStorage.getItem("sl_drin"))zeigeStart(true);
+// ---- Speicherdatei (HeartGold / SoulSilver) direkt aus melonDS lesen ----
+const ORTE={"126": "Starter", "127": "Rosalia City", "128": "Viola City", "129": "Azalea City", "130": "Anemonia City", "131": "Dukatia City", "132": "Oliviana City", "133": "Teak City", "135": "See des Zorns", "136": "Ebenholz City", "137": "Silberberg", "197": "Digda-Höhle", "198": "Mondberg", "200": "Felstunnel", "202": "Safari-Zone (Johto)", "204": "Knofensa-Turm", "205": "Glockenturm", "206": "Turmruine", "207": "Nationalpark", "209": "Alph-Ruinen", "210": "Einheitstunnel", "211": "Flegmon-Brunnen", "214": "Steineichenwald", "216": "Kesselberg", "217": "Eispfad", "218": "Strudelinseln", "220": "Dunkelhöhle", "222": "Drachenhöhle", "223": "Tohjo-Fälle", "224": "Vertania-Wald", "149": "Route 1", "150": "Route 2", "151": "Route 3", "152": "Route 4", "153": "Route 5", "154": "Route 6", "155": "Route 7", "156": "Route 8", "157": "Route 9", "158": "Route 10", "159": "Route 11", "160": "Route 12", "161": "Route 13", "162": "Route 14", "163": "Route 15", "164": "Route 16", "165": "Route 17", "166": "Route 18", "167": "Route 19", "168": "Route 20", "169": "Route 21", "170": "Route 22", "172": "Route 24", "173": "Route 25", "174": "Route 26", "175": "Route 27", "176": "Route 28", "177": "Route 29", "178": "Route 30", "179": "Route 31", "180": "Route 32", "181": "Route 33", "182": "Route 34", "183": "Route 35", "184": "Route 36", "185": "Route 37", "186": "Route 38", "187": "Route 39", "188": "Route 40", "189": "Route 41", "190": "Route 42", "191": "Route 43", "192": "Route 44", "193": "Route 45", "194": "Route 46", "195": "Route 47", "196": "Route 48", "138": "Alabastia", "139": "Vertania City", "140": "Marmoria City", "141": "Azuria City", "143": "Orania City", "144": "Prismania City", "145": "Fuchsania City", "146": "Zinnoberinsel", "148": "Saffronia City", "199": "Azuria-Höhle", "201": "Kraftwerk", "203": "Seeschauminseln", "213": "Team Rocket-Hauptquartier", "221": "Siegesstraße"};
+const ORD4=["ABCD","ABDC","ACBD","ACDB","ADBC","ADCB","BACD","BADC","BCAD","BCDA","BDAC","BDCA","CABD","CADB","CBAD","CBDA","CDAB","CDBA","DABC","DACB","DBAC","DBCA","DCAB","DCBA"];
+function leseSave(buf){
+  if(buf.byteLength<0x80000)throw new Error("Das ist keine DS-Speicherdatei.");
+  const v=new DataView(buf),u32=o=>v.getUint32(o,true),u16=o=>v.getUint16(o,true);
+  const neueste=(anfang,fuss)=>{const gut=[0,0x40000].filter(b=>u32(b+fuss+4)===fuss+0x10-anfang);if(!gut.length)throw new Error("Kein HeartGold/SoulSilver-Spielstand in der Datei.");return gut.sort((x,y)=>u32(y+fuss)-u32(x+fuss))[0];};
+  const mon=o=>{
+    const pid=u32(o),check=u16(o+6);
+    if(!pid&&!check)return null;
+    let seed=check,summe=0;const w=new Uint16Array(64);
+    for(let i=0;i<64;i++){seed=(Math.imul(seed,0x41C64E6D)+0x6073)>>>0;w[i]=u16(o+8+i*2)^(seed>>>16);summe=(summe+w[i])&0xffff;}
+    if(summe!==check)return null;
+    const folge=ORD4[((pid>>>13)&31)%24],A=folge.indexOf("A")*16,B=folge.indexOf("B")*16;
+    const art=w[A],ei=(w[B+9]>>>14)&1,ort=w[B+15];
+    return art&&!ei?{art,ort}:null;
+  };
+  const g=neueste(0,0xF618),s=neueste(0xF700,0x21A00),team=[],box=[];
+  const n=Math.min(6,u32(g+0x94));
+  for(let i=0;i<n;i++){const m=mon(g+0x98+i*236);if(m)team.push(m);}
+  for(let b=0;b<18;b++)for(let p=0;p<30;p++){const m=mon(s+0xF700+b*0x1000+p*136);if(m)box.push(m);}
+  return {team,box};
+}
+const PK=["a","b","c","d"];
+let saveDatei=null,saveStand="",gemerkt=null;
+const dbSpeicher=(modus,fn)=>new Promise((ok,nein)=>{const o=indexedDB.open("sl_save",1);o.onupgradeneeded=()=>o.result.createObjectStore("s");o.onerror=nein;o.onsuccess=()=>{try{const q=fn(o.result.transaction("s",modus).objectStore("s"));q.onsuccess=()=>ok(q.result);q.onerror=nein;}catch(e){nein(e);}};});
+const meldung=t=>{const m=$("saveinfo");if(m)m.textContent=t;};
+function uebernehmen({team,box}){
+  const k=$("saveich").value,merk="sl_sync_"+room+"_"+k,alt=JSON.parse(localStorage.getItem(merk)||"{}"),neu={},vergeben=new Set(),offen=[];
+  let n=0;
+  for(const [liste,s] of [[team,"team"],[box,"box"]])for(const m of liste){
+    const name=NAMES[m.art-1],route=ORTE[m.ort];
+    if(!name)continue;
+    if(!route||vergeben.has(route)){offen.push(name+(route?" (zweiter Fang: "+route+")":" (Fangort unbekannt)"));continue;}
+    vergeben.add(route);neu[route]=s;
+    const r=(data.routes||{})[route]||{},da=idOf(r[k]||"");
+    if(r.locked){continue;}
+    if(da&&da!==m.art&&!familyOf(da).includes(m.art)&&!(EVOLI.includes(da)&&EVOLI.includes(m.art))){offen.push(name+" ("+route+" ist schon mit "+r[k]+" belegt)");continue;}
+    const patch={};
+    if(r[k]!==name)patch[k]=name;
+    // Status nur ändern, wenn sich bei mir etwas geändert hat; Tote bleiben tot.
+    if(alt[route]!==s&&r.s!=="tot"&&r.s!==s)patch.s=s;
+    if(Object.keys(patch).length){
+      if(!write("routes/"+route,patch))return false;
+      data.routes={...data.routes,[route]:{...r,...patch}};n++;
+    }
+  }
+  localStorage.setItem(merk,JSON.stringify(neu));
+  meldung("✓ "+new Date().toLocaleTimeString("de-DE")+": "+team.length+" im Team, "+box.length+" in der Box, "+n+" geändert."+(offen.length?" Bitte selbst eintragen: "+offen.join(", "):""));
+  requestRender();return true;
+}
+async function pruefeSave(){
+  if(!saveDatei)return;
+  if(!room||!geladen){meldung("Erst mit einem Raum verbinden …");return;}
+  try{
+    const f=await saveDatei.getFile(),stand=room+"|"+$("saveich").value+"|"+f.lastModified;
+    if(stand===saveStand)return;
+    if(uebernehmen(leseSave(await f.arrayBuffer())))saveStand=stand;
+  }catch(e){meldung("Datei konnte nicht gelesen werden: "+e.message);}
+}
+function baueSaveKarte(){
+  if(ED!=="hgss")return;
+  const box=$("savebox");box.hidden=false;
+  if(!window.showOpenFilePicker){box.textContent="💾 Automatisches Einlesen geht nur am PC mit Chrome oder Edge.";return;}
+  const wahl=el("select");wahl.id="saveich";
+  for(let i=0;i<4;i++){const o=el("option","","Ich bin Spieler "+(i+1));o.value=PK[i];wahl.appendChild(o);}
+  wahl.value=localStorage.getItem("sl_ich")||"a";
+  wahl.onchange=()=>{localStorage.setItem("sl_ich",wahl.value);saveStand="";pruefeSave();};
+  const knopfDatei=el("button","","💾 Speicherdatei verbinden"),info=el("div","","Wähle deine .sav aus. Danach wird bei jedem Speichern im Spiel aktualisiert.");
+  knopfDatei.type="button";info.id="saveinfo";
+  knopfDatei.onclick=async()=>{
+    try{
+      if(gemerkt&&!saveDatei&&await gemerkt.requestPermission({mode:"read"})==="granted")saveDatei=gemerkt;
+      else{[saveDatei]=await showOpenFilePicker({types:[{description:"DS-Speicherdatei",accept:{"application/octet-stream":[".sav",".dsv"]}}]});await dbSpeicher("readwrite",s=>s.put(saveDatei,"datei")).catch(()=>{});}
+      knopfDatei.textContent="💾 "+saveDatei.name+" (andere wählen)";saveStand="";pruefeSave();
+    }catch(e){if(e.name!=="AbortError")meldung("Das hat nicht geklappt: "+e.message);}
+  };
+  box.append(wahl,knopfDatei,info);
+  dbSpeicher("readonly",s=>s.get("datei")).then(h=>{if(h){gemerkt=h;knopfDatei.textContent="▶ Weiter mit "+h.name;}}).catch(()=>{});
+  setInterval(pruefeSave,3000);
+}
+baueSaveKarte();
 </script>
 </body>
 </html>
