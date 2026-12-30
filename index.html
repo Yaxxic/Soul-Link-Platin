@@ -502,7 +502,7 @@ function cell(route,k,locked){
     const where=lockedIds(k).get(id);
     if(where&&where!==route){toast(neu+" ist gesperrt – die Reihe ist auf "+where+" gestorben.");inp.value=old;return;}
     inp.value=neu;
-    if(!save(route,{[k]:neu||null})){inp.value=old;return;}
+    if(!save(route,{[k]:neu||null,["lv"+k]:null})){inp.value=old;return;}
     if(id){img.src=ICON(id);img.style.visibility="visible";}else img.style.visibility="hidden";
   }
   const pick=i=>{inp.value=NAMES[i];commit();inp.blur();};
@@ -585,7 +585,7 @@ function pairCard(route){
   PL().forEach(k=>{
     const m=el("div","mon");
     const types=el("div","types");typesOf(idOf(r[k])).forEach(x=>types.appendChild(typeBadge(x)));
-    m.append(sprite(idOf(r[k])),el("b","",r[k]||"–"),el("small","",pname(k)),types);
+    m.append(sprite(idOf(r[k])),el("b","",r[k]||"–"),el("small","",lvText(r,k)+pname(k)),types);
     mons.appendChild(m);
   });
   const acts=el("div","acts");
@@ -775,6 +775,12 @@ $("hweg").onclick=()=>{
 };
 setInterval(tick,500);
 
+// Level mit Warnung, wenn mehr als 2 über dem nächsten Kampf.
+function lvText(r,k){
+  const l=r["lv"+k];if(!l)return "";
+  const next=PFAD.find(x=>!besiegt(x));
+  return "Lv. "+l+(next&&l>next[4]+2?" ⚠️":"")+" · ";
+}
 function renderSeite(){
   $("seite1").innerHTML="";$("seite2").innerHTML="";
   PL().forEach((k,nr)=>{
@@ -786,7 +792,7 @@ function renderSeite(){
       if(!found.length)box.appendChild(el("div","p",st==="team"?"Noch keiner im Team":"Box ist leer"));
       found.forEach(route=>{
         const r=route_(route),row=el("div","p");
-        const m=el("div","m1");m.append(sprite(idOf(r[k])),el("span","",r[k]||"–"),el("small","",route));
+        const m=el("div","m1");m.append(sprite(idOf(r[k])),el("span","",r[k]||"–"),el("small","",lvText(r,k)+route));
         row.appendChild(m);
         const acts=el("div","pa");
         [[ziel,text],["tot","💀 Tot"]].forEach(([v,label])=>{
@@ -981,11 +987,17 @@ if($("room").value)connect();
 if(!$("room").value||!localStorage.getItem("sl_drin"))zeigeStart(true);
 // ---- Speicherdatei (HeartGold / SoulSilver) direkt aus melonDS lesen ----
 const ORTE={"126": "Starter", "127": "Rosalia City", "128": "Viola City", "129": "Azalea City", "130": "Anemonia City", "131": "Dukatia City", "132": "Oliviana City", "133": "Teak City", "135": "See des Zorns", "136": "Ebenholz City", "137": "Silberberg", "197": "Digda-Höhle", "198": "Mondberg", "200": "Felstunnel", "202": "Safari-Zone (Johto)", "204": "Knofensa-Turm", "205": "Glockenturm", "206": "Turmruine", "207": "Nationalpark", "209": "Alph-Ruinen", "210": "Einheitstunnel", "211": "Flegmon-Brunnen", "214": "Steineichenwald", "216": "Kesselberg", "217": "Eispfad", "218": "Strudelinseln", "220": "Dunkelhöhle", "222": "Drachenhöhle", "223": "Tohjo-Fälle", "224": "Vertania-Wald", "149": "Route 1", "150": "Route 2", "151": "Route 3", "152": "Route 4", "153": "Route 5", "154": "Route 6", "155": "Route 7", "156": "Route 8", "157": "Route 9", "158": "Route 10", "159": "Route 11", "160": "Route 12", "161": "Route 13", "162": "Route 14", "163": "Route 15", "164": "Route 16", "165": "Route 17", "166": "Route 18", "167": "Route 19", "168": "Route 20", "169": "Route 21", "170": "Route 22", "172": "Route 24", "173": "Route 25", "174": "Route 26", "175": "Route 27", "176": "Route 28", "177": "Route 29", "178": "Route 30", "179": "Route 31", "180": "Route 32", "181": "Route 33", "182": "Route 34", "183": "Route 35", "184": "Route 36", "185": "Route 37", "186": "Route 38", "187": "Route 39", "188": "Route 40", "189": "Route 41", "190": "Route 42", "191": "Route 43", "192": "Route 44", "193": "Route 45", "194": "Route 46", "195": "Route 47", "196": "Route 48", "138": "Alabastia", "139": "Vertania City", "140": "Marmoria City", "141": "Azuria City", "143": "Orania City", "144": "Prismania City", "145": "Fuchsania City", "146": "Zinnoberinsel", "148": "Saffronia City", "199": "Azuria-Höhle", "201": "Kraftwerk", "203": "Seeschauminseln", "213": "Team Rocket-Hauptquartier", "221": "Siegesstraße"};
+// Platin: Nummer des Fangorts -> Route im Tracker
+const ORTE_PT={1:"Zweiblattdorf",5:"Elyses",7:"Fleetburg",8:"Erzelingen",9:"Ewigenau",10:"Herzhofen",11:"Weideburg",12:"Schleiede",13:"Sonnewik",14:"Blizzach",15:"Pokémon-Liga",46:"Erzelingen-Mine",47:"Windkraftwerk",48:"Ewigwald",49:"Feurio-Hütte",50:"Kraterberg",51:"Speersäule",52:"Großmoor",53:"Trostu-Ruinen",54:"Siegesstraße",57:"Verwüsteter Pfad",58:"Auen von Flori",59:"Erzelingen-Tor",61:"Scheidequelle",62:"Höhle der Umkehr",63:"Blumenparadies",64:"Blizzach-Tempel",65:"Bizarre Höhle",66:"Maniac-Tunnel",67:"Maniac-Tunnel",68:"Pokémon-Landgut",69:"Eiseninsel",70:"Alte Villa",73:"Kühnheitsufer",74:"Stärkeufer",76:"See der Wahrheit",77:"See der Kühnheit",78:"See der Stärke",79:"Neumondinsel",83:"Erholungsareal",84:"Kahlberg",86:"Halle des Beginns",117:"Zerrwelt"};
+for(let i=201;i<=230;i++)ORTE_PT[i-185]="Route "+i;
+// Die Platin-Starter gelten im Spiel als auf Route 201 gefangen.
+const fangort=m=>ED!=="pt"?ORTE[m.ort]:m.ort===16&&m.art>=387&&m.art<=395?"Starter":ORTE_PT[m.ort];
 const ORD4=["ABCD","ABDC","ACBD","ACDB","ADBC","ADCB","BACD","BADC","BCAD","BCDA","BDAC","BDCA","CABD","CADB","CBAD","CBDA","CDAB","CDBA","DABC","DACB","DBAC","DBCA","DCAB","DCBA"];
 function leseSave(buf){
   if(buf.byteLength<0x80000)throw new Error("Das ist keine DS-Speicherdatei.");
   const v=new DataView(buf),u32=o=>v.getUint32(o,true),u16=o=>v.getUint16(o,true);
   const neueste=(anfang,fuss)=>{const gut=[0,0x40000].filter(b=>u32(b+fuss+4)===fuss+0x10-anfang);if(!gut.length)throw new Error("Kein HeartGold/SoulSilver-Spielstand in der Datei.");return gut.sort((x,y)=>u32(y+fuss)-u32(x+fuss))[0];};
+  const neuestePt=(anfang,ende)=>{const f=ende-0x14,gut=[0,0x40000].filter(b=>u32(b+f+8)===ende-anfang);if(!gut.length)throw new Error("Kein Platin-Spielstand in der Datei.");return gut.sort((x,y)=>u32(y+f)-u32(x+f)||u32(y+f+4)-u32(x+f+4))[0];};
   const mon=o=>{
     const pid=u32(o),check=u16(o+6);
     if(!pid&&!check)return null;
@@ -994,13 +1006,17 @@ function leseSave(buf){
     if(summe!==check)return null;
     const folge=ORD4[((pid>>>13)&31)%24],A=folge.indexOf("A")*16,B=folge.indexOf("B")*16;
     const art=w[A],ei=(w[B+9]>>>14)&1,ort=w[B+15];
-    return art&&!ei?{art,ort}:null;
+    if(!art||ei)return null;
+    return {art,ort,pid};
   };
-  const g=neueste(0,0xF618),s=neueste(0xF700,0x21A00),team=[],box=[];
-  const n=Math.min(6,u32(g+0x94));
-  for(let i=0;i<n;i++){const m=mon(g+0x98+i*236);if(m)team.push(m);}
-  for(let b=0;b<18;b++)for(let p=0;p<30;p++){const m=mon(s+0xF700+b*0x1000+p*136);if(m)box.push(m);}
-  let orden=0;for(let x=v.getUint8(g+0x7E);x;x>>=1)orden+=x&1;
+  const pt=ED==="pt",team=[],box=[];
+  const g=pt?neuestePt(0,0xCF2C):neueste(0,0xF618),s=pt?neuestePt(0xCF2C,0x1F110):neueste(0xF700,0x21A00);
+  const zahl=pt?0x9C:0x94,n=Math.min(6,u32(g+zahl));
+  // Das Level steht nur bei Team-Pokémon in der Datei, mit der PID verschlüsselt.
+  const level=(o,pid)=>{let seed=pid,w=0;for(let i=0;i<3;i++){seed=(Math.imul(seed,0x41C64E6D)+0x6073)>>>0;w=u16(o+0x88+i*2)^(seed>>>16);}const l=w&255;return l>=1&&l<=100?l:null;};
+  for(let i=0;i<n;i++){const o=g+zahl+4+i*236,m=mon(o);if(m)team.push({...m,lv:level(o,m.pid)});}
+  for(let b=0;b<18;b++)for(let p=0;p<30;p++){const m=mon(s+(pt?0xCF2C+4+b*4080:0xF700+b*0x1000)+p*136);if(m)box.push(m);}
+  let orden=0;for(let x=v.getUint8(g+(pt?0x82:0x7E));x;x>>=1)orden+=x&1;
   return {team,box,orden};
 }
 const PK=["a","b","c","d"];
@@ -1012,7 +1028,7 @@ function uebernehmen({team,box,orden}){
   const k=$("saveich").value,merk="sl_sync_"+room+"_"+k,alt=JSON.parse(localStorage.getItem(merk)||"{}"),neu={},vergeben=new Set(),offen=[];
   let n=0;
   for(const [liste,s] of [[team,"team"],[box,"box"]])for(const m of liste){
-    const name=NAMES[m.art-1],route=ORTE[m.ort];
+    const name=NAMES[m.art-1],route=fangort(m);
     if(!name)continue;
     if(!route||vergeben.has(route)){offen.push(name+(route?" (zweiter Fang: "+route+")":" (Fangort unbekannt)"));continue;}
     vergeben.add(route);neu[route]=s;
@@ -1021,6 +1037,7 @@ function uebernehmen({team,box,orden}){
     if(da&&da!==m.art&&!familyOf(da).includes(m.art)&&!(EVOLI.includes(da)&&EVOLI.includes(m.art))){offen.push(name+" ("+route+" ist schon mit "+r[k]+" belegt)");continue;}
     const patch={};
     if(r[k]!==name)patch[k]=name;
+    if(m.lv&&r["lv"+k]!==m.lv)patch["lv"+k]=m.lv;
     // Status nur ändern, wenn sich bei mir etwas geändert hat; Tote bleiben tot.
     if((alt[route]!==s||!r.s)&&r.s!=="tot"&&r.s!==s)patch.s=s;
     if(Object.keys(patch).length){
@@ -1043,7 +1060,7 @@ async function pruefeSave(){
   }catch(e){meldung("Datei konnte nicht gelesen werden: "+e.message);}
 }
 function baueSaveKarte(){
-  if(ED!=="hgss")return;
+  if(ED!=="hgss"&&ED!=="pt")return;
   const box=$("savebox");box.hidden=false;
   if(!window.showOpenFilePicker){box.textContent="💾 Automatisches Einlesen geht nur am PC mit Chrome oder Edge.";return;}
   const wahl=el("select");wahl.id="saveich";
